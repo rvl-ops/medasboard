@@ -1,8 +1,8 @@
 // Keeps the app working offline. Bump VERSION when files change.
-const VERSION='medasboard-1.3.4';
+const VERSION='medasboard-1.3.5';
 const CORE=["./", "index.html", "manifest.webmanifest", "firebase-config.js", "vendor/xlsx.full.min.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable.png", "fonts/barlow-condensed-latin-800-italic.woff2", "fonts/barlow-condensed-latin-ext-800-italic.woff2", "fonts/dm-mono-latin-400-normal.woff2", "fonts/dm-mono-latin-500-normal.woff2", "fonts/dm-mono-latin-ext-400-normal.woff2", "fonts/dm-mono-latin-ext-500-normal.woff2", "fonts/instrument-sans-latin-400-normal.woff2", "fonts/instrument-sans-latin-500-normal.woff2", "fonts/instrument-sans-latin-600-normal.woff2", "fonts/instrument-sans-latin-700-normal.woff2", "fonts/instrument-sans-latin-ext-400-normal.woff2", "fonts/instrument-sans-latin-ext-500-normal.woff2", "fonts/instrument-sans-latin-ext-600-normal.woff2", "fonts/instrument-sans-latin-ext-700-normal.woff2", "fonts/sofia-sans-extra-condensed-latin-800-normal.woff2", "fonts/sofia-sans-extra-condensed-latin-ext-800-normal.woff2"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('medasboard-')&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
  const own=u.origin===location.origin,sdk=u.hostname==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/');if(!own&&!sdk)return;
  e.respondWith(caches.open(VERSION).then(async c=>{const hit=await c.match(r,{ignoreSearch:own});const net=fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res}).catch(()=>hit);return hit||net}))});
